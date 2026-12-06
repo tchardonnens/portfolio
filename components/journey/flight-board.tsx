@@ -103,12 +103,13 @@ function Row({
   };
 
   if (row.href) {
+    // Links to pages on this site (the city guides) stay in the same tab.
+    const external = !row.href.startsWith('/');
     return (
       <a
         className={`${className} no-underline hover:!bg-orange-500/10 hover:no-underline`}
         href={row.href}
-        target="_blank"
-        rel="noopener noreferrer"
+        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
         {...handlers}
       >
         {content}

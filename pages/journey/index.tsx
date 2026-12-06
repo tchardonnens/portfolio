@@ -97,7 +97,7 @@ const toArrivalRow = (trip: DerivedTrip): BoardRow => {
       {
         content: trip.link ? `${remark} →` : remark,
         className: `${STATUS} ${STATUS_STYLES[kind]}`,
-        sub: trip.nights ? `${trip.nights} nights` : undefined,
+        sub: trip.nights ? `${trip.nights} ${trip.nights === 1 ? 'night' : 'nights'}` : undefined,
         flap: !live,
       },
     ],

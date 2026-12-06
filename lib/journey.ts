@@ -383,8 +383,6 @@ export const TRIPS: Trip[] = [
     precision: 'year',
     region: 'South Korea · Third run',
   },
-
-  // ─── Upcoming ─────────────────────────────────────────────────────────────
   {
     id: 'hong-kong-2026',
     city: 'Hong Kong',
@@ -393,14 +391,25 @@ export const TRIPS: Trip[] = [
     continent: 'Asia',
     geo: [114.17, 22.32],
     via: VIA_HONG_KONG,
-    // Only the month is known. The days are placeholders that keep the trip on
-    // the Departures board and are never printed — swap in the real ones and
-    // drop `precision` to have the board count down to them properly.
-    startDate: '2026-08-20',
-    endDate: '2026-08-30',
-    precision: 'month',
-    region: 'First time · Booked',
+    startDate: '2026-08-22',
+    endDate: '2026-09-04',
+    region: 'First time · City guide',
     note: 'Twelve hours the long way round Russia, and a first look at Hong Kong.',
+    link: '/journey/hong-kong',
+  },
+  {
+    id: 'macao-2026',
+    city: 'Macao',
+    country: 'Macao',
+    iata: 'MFM',
+    continent: 'Asia',
+    geo: [113.54, 22.19],
+    // Over the water from Hong Kong, not a long-haul leg from Paris.
+    origin: { code: 'HKG', city: 'Hong Kong', geo: [114.17, 22.32] },
+    startDate: '2026-08-29',
+    endDate: '2026-08-30',
+    region: 'First time · City guide',
+    link: '/journey/macao',
   },
 ];
 
