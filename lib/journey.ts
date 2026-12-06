@@ -393,7 +393,7 @@ export const TRIPS: Trip[] = [
     via: VIA_HONG_KONG,
     startDate: '2026-08-22',
     endDate: '2026-09-04',
-    region: 'First time · City guide',
+    region: 'First time',
     note: 'Twelve hours the long way round Russia, and a first look at Hong Kong.',
     link: '/journey/hong-kong',
   },
@@ -408,7 +408,7 @@ export const TRIPS: Trip[] = [
     origin: { code: 'HKG', city: 'Hong Kong', geo: [114.17, 22.32] },
     startDate: '2026-08-29',
     endDate: '2026-08-30',
-    region: 'First time · City guide',
+    region: 'First time',
     link: '/journey/macao',
   },
 ];
@@ -448,7 +448,6 @@ const daysBetween = (fromISO: string, toISO: string): number =>
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
-const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
 export const pad2 = (n: number): string => String(n).padStart(2, '0');
 
@@ -498,12 +497,6 @@ export const formatRange = (trip: Trip): string => {
     return `${pad2(start.getUTCDate())}–${pad2(end.getUTCDate())} ${MONTHS[start.getUTCMonth()]}`;
   }
   return `${formatDay(trip.startDate)} – ${formatDay(trip.endDate)}`;
-};
-
-/** "MON 17 AUG", for the header. */
-export const formatHeaderDate = (iso: string): string => {
-  const d = new Date(parseISO(iso));
-  return `${DAYS[d.getUTCDay()]} ${pad2(d.getUTCDate())} ${MONTHS[d.getUTCMonth()]}`;
 };
 
 /**

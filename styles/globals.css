@@ -54,22 +54,8 @@ body {
   animation-delay: var(--flap-delay, 0s);
 }
 
-@keyframes journey-ticker {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.journey-ticker {
-  animation: journey-ticker 42s linear infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .journey-flap,
-  .journey-ticker {
+  .journey-flap {
     animation: none;
   }
 }

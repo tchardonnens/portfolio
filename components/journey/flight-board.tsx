@@ -24,10 +24,10 @@ const isDivider = (row: BoardRow): row is { key: string; divider: string } => 'd
 
 /**
  * Board rows are laid out as one grid so the header labels and every row stay
- * on the same columns. Mobile drops to three columns; the flight code hides.
+ * on the same columns: when, where, and a short remark.
  */
 const GRID =
-  'grid grid-cols-[4.5rem_minmax(0,1fr)_6.5rem] items-baseline gap-x-3 sm:grid-cols-[7.5rem_minmax(0,1fr)_5.5rem_8.5rem] sm:gap-x-5';
+  'grid grid-cols-[4.5rem_minmax(0,1fr)_6.5rem] items-baseline gap-x-3 sm:grid-cols-[8rem_minmax(0,1fr)_8.5rem] sm:gap-x-5';
 
 /** A cell that flips down into place, like a split-flap board. */
 function Flap({
@@ -125,7 +125,6 @@ function Row({
 }
 
 export default function FlightBoard({
-  title,
   columns,
   rows,
   ariaLabel,
@@ -133,7 +132,6 @@ export default function FlightBoard({
   activeKey,
   onFocusRow,
 }: {
-  title: string;
   columns: BoardColumn[];
   rows: BoardRow[];
   ariaLabel: string;
@@ -155,19 +153,6 @@ export default function FlightBoard({
       aria-label={ariaLabel}
       className="overflow-hidden rounded-2xl border-2 border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-neutral-200 bg-neutral-100 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-950/60">
-        <span className="truncate text-[0.7rem] uppercase tracking-[0.2em] text-neutral-600 dark:text-neutral-400">
-          {title}
-        </span>
-        <span className="flex shrink-0 items-center gap-1.5 text-[0.7rem] uppercase tracking-[0.2em] text-neutral-500 dark:text-neutral-500">
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-500 opacity-75" />
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-orange-500" />
-          </span>
-          Live
-        </span>
-      </div>
-
       <div
         aria-hidden="true"
         className={`${GRID} border-b border-neutral-200 px-4 py-2 text-[0.625rem] uppercase tracking-[0.18em] text-neutral-500 dark:border-neutral-800 dark:text-neutral-500`}

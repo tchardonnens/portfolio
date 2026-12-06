@@ -2,18 +2,9 @@ import type { GetStaticProps } from 'next';
 import { useState } from 'react';
 import CustomHead from '../../components/head';
 import FlightBoard, { BoardColumn, BoardRow } from '../../components/journey/flight-board';
-import GatePanel from '../../components/journey/gate-panel';
 import GlobePanel from '../../components/journey/globe-panel';
 import TerminalHeader from '../../components/journey/terminal-header';
-import {
-  DerivedTrip,
-  HOME_CODE,
-  HOME_NAME,
-  buildBoards,
-  formatRange,
-  formatStart,
-  precisionOf,
-} from '../../lib/journey';
+import { DerivedTrip, buildBoards, formatRange, formatStart, precisionOf } from '../../lib/journey';
 
 type Props = { todayISO: string };
 
@@ -27,23 +18,11 @@ export const getStaticProps: GetStaticProps<Props> = async () => ({
   revalidate: 3600,
 });
 
-const DEPARTURE_COLUMNS: BoardColumn[] = [
-  { label: 'Departs' },
-  { label: 'Destination' },
-  { label: 'Flight', className: 'hidden sm:block' },
-  { label: 'Remarks' },
-];
-
-const ARRIVAL_COLUMNS: BoardColumn[] = [
-  { label: 'Arrived' },
-  { label: 'From' },
-  { label: 'Flight', className: 'hidden sm:block' },
-  { label: 'Remarks' },
-];
+const DEPARTURE_COLUMNS: BoardColumn[] = [{ label: 'When' }, { label: 'Where' }, { label: '' }];
+const ARRIVAL_COLUMNS: BoardColumn[] = [{ label: 'When' }, { label: 'Where' }, { label: '' }];
 
 const WHEN = 'tabular-nums text-sm text-neutral-800 dark:text-neutral-100';
 const CITY = "truncate font-['Schibsted_Grotesk'] text-sm font-semibold";
-const FLIGHT = 'hidden text-sm tabular-nums text-neutral-500 dark:text-neutral-400 sm:block';
 const STATUS = 'text-[0.7rem] uppercase tracking-[0.15em]';
 
 const STATUS_STYLES: Record<string, string> = {
@@ -70,7 +49,6 @@ const toDepartureRow = (trip: DerivedTrip): BoardRow => {
     cells: [
       { content: formatStart(trip), className: WHEN },
       { content: trip.city, className: CITY, sub: trip.region ?? trip.country },
-      { content: trip.flight, className: FLIGHT },
       {
         content: trip.link ? `${status.text} →` : status.text,
         className: `${STATUS} ${STATUS_STYLES[status.kind]}`,
@@ -83,8 +61,12 @@ const toDepartureRow = (trip: DerivedTrip): BoardRow => {
 const toArrivalRow = (trip: DerivedTrip): BoardRow => {
   const live = trip.phase === 'resident';
   const enroute = trip.phase === 'enroute';
-  const remark = live ? 'Live · Home' : enroute ? 'On the ground' : 'Arrived';
-  const kind = live ? 'live' : enroute ? 'enroute' : 'landed';
+  const nights = trip.nights ? `${trip.nights} ${trip.nights === 1 ? 'night' : 'nights'}` : '';
+  // Only say something worth reading: home, a guide to open, or how long.
+  // Internal links are the city guides; the odd external one is a project.
+  const linkLabel = trip.link?.startsWith('/') ? 'City guide →' : 'Project →';
+  const remark = live ? 'Home' : trip.link ? linkLabel : enroute ? 'There now' : nights;
+  const kind = live || trip.link || enroute ? 'live' : 'landed';
 
   return {
     key: trip.id,
@@ -93,31 +75,18 @@ const toArrivalRow = (trip: DerivedTrip): BoardRow => {
     cells: [
       { content: live ? 'Now' : formatRange(trip), className: WHEN },
       { content: trip.city, className: CITY, sub: trip.region ?? trip.country },
-      { content: trip.iata, className: FLIGHT },
-      {
-        content: trip.link ? `${remark} →` : remark,
-        className: `${STATUS} ${STATUS_STYLES[kind]}`,
-        sub: trip.nights ? `${trip.nights} ${trip.nights === 1 ? 'night' : 'nights'}` : undefined,
-        flap: !live,
-      },
+      { content: remark, className: `${STATUS} ${STATUS_STYLES[kind]}`, flap: !live },
     ],
   };
 };
 
-function SectionTitle({ title, tag }: { title: string; tag: string }) {
-  return (
-    <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-      <h2 className="font-['Schibsted_Grotesk'] text-2xl font-semibold">{title}</h2>
-      <span className="text-[0.7rem] uppercase tracking-[0.2em] text-neutral-500 dark:text-neutral-500">
-        {tag}
-      </span>
-    </div>
-  );
+function SectionTitle({ title }: { title: string }) {
+  return <h2 className="mb-4 font-['Schibsted_Grotesk'] text-2xl font-semibold">{title}</h2>;
 }
 
 export default function Journey({ todayISO }: Props) {
   const boards = buildBoards(todayISO);
-  const { departures, arrivals, arrivalsByYear, home, nextUp } = boards;
+  const { departures, arrivals, arrivalsByYear, home } = boards;
   const [focusId, setFocusId] = useState<string | null>(null);
 
   const arrivalRows: BoardRow[] = [];
@@ -137,38 +106,30 @@ export default function Journey({ todayISO }: Props) {
         description="A departures and arrivals board of everywhere I have been, and where I am headed next."
       />
       <main className="mx-auto flex min-h-screen max-w-6xl flex-col bg-neutral-50 px-4 pb-20 pt-8 font-['JetBrains_Mono'] text-neutral-800 dark:bg-neutral-950 dark:text-neutral-200">
-        <TerminalHeader boards={boards} todayISO={todayISO} />
+        <TerminalHeader boards={boards} />
 
         <div className="mt-14 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="flex flex-col gap-14">
-            <section>
-              <SectionTitle title="Departures" tag="Where I am headed" />
-              <FlightBoard
-                title={`${HOME_CODE} · ${HOME_NAME}`}
-                columns={DEPARTURE_COLUMNS}
-                rows={departures.map(toDepartureRow)}
-                ariaLabel="Departures board"
-                emptyLabel="No departures scheduled"
-                activeKey={focusId}
-                onFocusRow={setFocusId}
-              />
-            </section>
-
-            {nextUp && (
+            {departures.length > 0 && (
               <section>
-                <SectionTitle title="Now Boarding" tag="Gate detail" />
-                <GatePanel trip={nextUp} />
+                <SectionTitle title="Next up" />
+                <FlightBoard
+                  columns={DEPARTURE_COLUMNS}
+                  rows={departures.map(toDepartureRow)}
+                  ariaLabel="Upcoming trips"
+                  activeKey={focusId}
+                  onFocusRow={setFocusId}
+                />
               </section>
             )}
 
             <section>
-              <SectionTitle title="Arrivals" tag="Everywhere I have landed" />
+              <SectionTitle title="Been there" />
               <FlightBoard
-                title={`${HOME_CODE} · ${HOME_NAME}`}
                 columns={ARRIVAL_COLUMNS}
                 rows={arrivalRows}
-                ariaLabel="Arrivals board"
-                emptyLabel="No arrivals logged"
+                ariaLabel="Places I have been"
+                emptyLabel="No trips logged"
                 activeKey={focusId}
                 onFocusRow={setFocusId}
               />
