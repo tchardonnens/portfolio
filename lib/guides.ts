@@ -50,6 +50,15 @@ export type Place = {
   maps?: string;
 };
 
+export type Photo = {
+  /** File name in public/journey/gallery/<slug>/. */
+  src: string;
+  caption: string;
+  /** Pixel size, so the album can lay out before the images load. */
+  w: number;
+  h: number;
+};
+
 export type Guide = {
   slug: string;
   city: string;
@@ -63,6 +72,8 @@ export type Guide = {
   /** Other guide to cross-link at the bottom. */
   sibling?: string;
   places: Place[];
+  /** Trip photos for the album at the bottom of the guide. */
+  gallery: Photo[];
 };
 
 const cid = (id: string) => `https://maps.google.com/?cid=${id}`;
@@ -81,6 +92,31 @@ export const GUIDES: Guide[] = [
       'Places I have saved or been to, sorted by what you are in the mood for. Roast goose, cha chaan tengs, cocktail bars and the harbour at night.',
     trip: 'Aug – Sep 2026',
     sibling: 'macao',
+    gallery: [
+      { src: '08.jpg', caption: 'The skyline from The Peak', w: 1800, h: 2400 },
+      { src: '35.jpg', caption: "Aqualuna's red sail", w: 1800, h: 2400 },
+      { src: '29.jpg', caption: 'Lanterns on Lee Tung Avenue, Wan Chai', w: 1800, h: 2400 },
+      { src: '03.jpg', caption: 'Victoria Harbour from Tsim Sha Tsui', w: 2400, h: 1800 },
+      { src: '20.jpg', caption: 'Nan Lian Garden', w: 1800, h: 2400 },
+      { src: '02.jpg', caption: 'Dim sum', w: 1800, h: 2400 },
+      { src: '05.jpg', caption: 'The Peak by day', w: 1800, h: 2400 },
+      { src: '32.jpg', caption: 'Kwun Yam statue, Repulse Bay', w: 1800, h: 2400 },
+      { src: '40.jpg', caption: 'IFC and a junk at night', w: 1800, h: 2400 },
+      { src: '11.jpg', caption: 'Glass lanterns at dinner', w: 1800, h: 2400 },
+      { src: '13.jpg', caption: 'Wong Tai Sin Temple', w: 1800, h: 2400 },
+      { src: '31.jpg', caption: 'Aqualuna on the harbour', w: 1800, h: 2400 },
+      { src: '04.jpg', caption: 'Roast meats and greens', w: 1800, h: 2400 },
+      { src: '21.jpg', caption: 'Nan Lian Garden pond', w: 1800, h: 2400 },
+      { src: '01.jpg', caption: 'Tsim Sha Tsui, looking up', w: 1800, h: 2400 },
+      { src: '37.jpg', caption: 'The skyline from the water', w: 1800, h: 2400 },
+      { src: '15.jpg', caption: 'Housing estate, looking up', w: 1800, h: 2400 },
+      { src: '07.jpg', caption: 'Dusk on The Peak', w: 1800, h: 2400 },
+      { src: '36.jpg', caption: 'On board Aqualuna', w: 1800, h: 2400 },
+      { src: '24.jpg', caption: 'Blue hour', w: 1800, h: 2400 },
+      { src: '39.jpg', caption: 'Under sail', w: 1800, h: 2400 },
+      { src: '25.jpg', caption: 'Harbour lights', w: 1800, h: 2400 },
+      { src: '38.jpg', caption: 'On deck', w: 1800, h: 2400 },
+    ],
     places: [
       // Cantonese food & roast meat
       {
@@ -222,6 +258,8 @@ export const GUIDES: Guide[] = [
         what: 'Junk boat harbour cruise from TST Pier 1',
         area: 'Tsim Sha Tsui',
         mood: 'views',
+        visited: true,
+        photo: 'aqualuna.jpg',
         maps: cid('4105781637450222050'),
       },
       {
@@ -314,7 +352,7 @@ export const GUIDES: Guide[] = [
       },
       {
         name: 'Wan Chai',
-        what: 'Tai Yuen St market, Ship St, Johnston Rd',
+        what: "Lee Tung Avenue's lanterns, Tai Yuen St market, Ship St",
         area: 'Hong Kong Island',
         mood: 'wander',
         visited: true,
@@ -338,6 +376,20 @@ export const GUIDES: Guide[] = [
       'A day and a half between the old Portuguese centre and the casino strip. Nothing saved here yet, so these are all places I went.',
     trip: 'Aug 2026',
     sibling: 'hong-kong',
+    gallery: [
+      { src: '04.jpg', caption: "Ruins of St. Paul's", w: 1800, h: 2400 },
+      { src: '08.jpg', caption: 'An old house in Santo António', w: 2400, h: 1800 },
+      { src: '15.jpg', caption: 'Jardim de S. Francisco', w: 1800, h: 2400 },
+      { src: '01.jpg', caption: 'Grand Lisboa', w: 1800, h: 2400 },
+      { src: '03.jpg', caption: 'A lantern in the old town', w: 1800, h: 2400 },
+      { src: '11.jpg', caption: 'Cannon at Mount Fortress', w: 1800, h: 2400 },
+      { src: '19.jpg', caption: 'The Venetian, Cotai', w: 1800, h: 2400 },
+      { src: '16.jpg', caption: 'São Francisco Garden', w: 1800, h: 2400 },
+      { src: '12.jpg', caption: 'The view from Mount Fortress', w: 1800, h: 2400 },
+      { src: '07.jpg', caption: 'Grand Lisboa from the old town', w: 1800, h: 2400 },
+      { src: '17.jpg', caption: 'The Londoner, Cotai', w: 1800, h: 2400 },
+      { src: '21.jpg', caption: 'The Parisian dome', w: 1800, h: 2400 },
+    ],
     places: [
       {
         name: "Ruins of St. Paul's",
@@ -370,6 +422,22 @@ export const GUIDES: Guide[] = [
         mood: 'resort',
         visited: true,
         photo: 'the-parisian.jpg',
+      },
+      {
+        name: 'The Venetian Macao',
+        what: 'Indoor canals, gondolas and a painted sky',
+        area: 'Cotai',
+        mood: 'resort',
+        visited: true,
+        photo: 'the-venetian.jpg',
+      },
+      {
+        name: 'The Londoner Macao',
+        what: 'Big Ben, lit up at night',
+        area: 'Cotai',
+        mood: 'resort',
+        visited: true,
+        photo: 'the-londoner.jpg',
       },
     ],
   },
