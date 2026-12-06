@@ -1,0 +1,236 @@
+import Head from 'next/head';
+import Image from 'next/image';
+import Link from 'next/link';
+import { Guide, MOODS, Place, guideBySlug, mapsUrl } from '../../lib/guides';
+import { useGuideFilter } from './use-guide-filter';
+
+/*
+ * Hong Kong: cream paper, tram green and minibus red, bilingual signage,
+ * sticker cards and a red chop seal on the places I went to.
+ */
+
+const INK = '#1c1b19';
+const GREEN = '#0f6b4c'; // Ding Ding tram
+const RED = '#d8321f'; // minibus roof, chop seal
+const PINK = '#ff4f8b'; // a little neon
+
+const latin = "font-['Bricolage_Grotesque']";
+const han = "font-['Noto_Sans_HK']";
+
+/** 到此一遊 — "was here", stamped like a red chop seal. */
+function Seal({ className = '' }: { className?: string }) {
+  return (
+    <span
+      title="Been there"
+      className={`${han} grid h-12 w-12 grid-cols-2 place-items-center rounded-[5px] border-2 border-white/80 p-0.5 text-[0.95rem] font-black leading-none text-white shadow-md ${className}`}
+      style={{ background: RED }}
+    >
+      {/* Seals read top-to-bottom, right-to-left. */}
+      <span>遊</span>
+      <span>到</span>
+      <span>一</span>
+      <span>此</span>
+    </span>
+  );
+}
+
+function OpenSign() {
+  return (
+    <span
+      aria-hidden="true"
+      className={`${han} inline-flex rotate-[-6deg] items-center gap-2 rounded-lg border-2 px-3 py-1 text-sm font-bold`}
+      style={{
+        borderColor: PINK,
+        color: PINK,
+        boxShadow: `0 0 0 1px ${PINK}33, 0 0 14px ${PINK}55, inset 0 0 10px ${PINK}33`,
+        textShadow: `0 0 8px ${PINK}88`,
+      }}
+    >
+      營業中 <span className={`${latin} tracking-widest`}>OPEN</span>
+    </span>
+  );
+}
+
+function PlaceCard({ place, city }: { place: Place; city: string }) {
+  const sticker = {
+    borderColor: INK,
+    boxShadow: `4px 4px 0 ${INK}`,
+  };
+  return (
+    <a
+      href={mapsUrl(place, city)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group relative flex flex-col rounded-xl border-2 bg-white no-underline transition-transform duration-200 hover:-translate-y-1 hover:no-underline"
+      style={sticker}
+    >
+      {place.photo && (
+        <div className="relative m-2 mb-0 aspect-[4/3] overflow-hidden rounded-lg">
+          <Image
+            src={`/journey/guides/${place.photo}`}
+            alt={place.name}
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        </div>
+      )}
+      {place.visited && (
+        <Seal
+          className={`absolute -right-3 ${place.photo ? '-top-3 rotate-[8deg]' : '-top-4 rotate-[-6deg]'}`}
+        />
+      )}
+      <div className="flex flex-1 flex-col gap-1 px-4 py-3">
+        <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: GREEN }}>
+          {place.area}
+        </span>
+        <h3 className={`${latin} text-lg font-bold leading-snug`} style={{ color: INK }}>
+          {place.name}
+        </h3>
+        <p className="text-sm leading-relaxed text-neutral-600">{place.what}</p>
+        <span
+          className="mt-auto pt-2 text-xs font-semibold opacity-60 transition-opacity group-hover:opacity-100"
+          style={{ color: RED }}
+        >
+          Take me there →
+        </span>
+      </div>
+    </a>
+  );
+}
+
+export default function HongKongGuide({ guide }: { guide: Guide }) {
+  const { mood, setMood, beenOnly, setBeenOnly, moods, sections, visitedCount } =
+    useGuideFilter(guide);
+  const sibling = guide.sibling ? guideBySlug(guide.sibling) : undefined;
+
+  const chip = (active: boolean) => ({
+    borderColor: INK,
+    background: active ? GREEN : 'white',
+    color: active ? 'white' : INK,
+    boxShadow: active ? 'none' : `2px 2px 0 ${INK}`,
+  });
+
+  return (
+    <div className={`${latin} min-h-screen`} style={{ background: '#fff8ec', color: INK }}>
+      <Head>
+        <link
+          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Noto+Sans+HK:wght@500;700;900&display=swap"
+          rel="stylesheet"
+        />
+      </Head>
+
+      {/* Tram-green strip */}
+      <div
+        className="flex items-center justify-between px-5 py-2 text-sm font-semibold text-white"
+        style={{ background: GREEN }}
+      >
+        <Link href="/journey" className="text-white hover:text-white">
+          ← Journeys
+        </Link>
+        <span className={han}>叮叮 · Ding ding</span>
+      </div>
+
+      <main className="mx-auto max-w-5xl px-5 pb-20">
+        <header className="pt-14 text-center">
+          <OpenSign />
+          <h1 className="mt-6 flex flex-wrap items-baseline justify-center gap-x-4">
+            <span className={`${han} text-7xl font-black sm:text-8xl`} style={{ color: RED }}>
+              {guide.local}
+            </span>
+            <span className="text-5xl font-extrabold tracking-tight sm:text-6xl">{guide.city}</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-neutral-700">
+            {guide.intro}
+          </p>
+          <p className="mt-5 text-sm font-semibold text-neutral-600">
+            {guide.places.length} places · {visitedCount} with my seal on · {guide.trip}
+          </p>
+        </header>
+
+        <nav className="mt-12" aria-label="Filter places">
+          <p className="mb-3 text-center text-sm font-semibold">Hungry? Thirsty? Curious?</p>
+          <div className="flex flex-wrap justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMood('all')}
+              aria-pressed={mood === 'all'}
+              className="rounded-lg border-2 px-3 py-1.5 text-sm font-semibold transition-colors"
+              style={chip(mood === 'all')}
+            >
+              <span className={han}>全部</span> All
+            </button>
+            {moods.map(([key]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setMood(key)}
+                aria-pressed={mood === key}
+                className="rounded-lg border-2 px-3 py-1.5 text-sm font-semibold transition-colors"
+                style={chip(mood === key)}
+              >
+                <span className={han} style={{ color: mood === key ? 'white' : RED }}>
+                  {MOODS[key].local}
+                </span>{' '}
+                {MOODS[key].label}
+              </button>
+            ))}
+          </div>
+          <label className="mt-4 flex cursor-pointer items-center justify-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={beenOnly}
+              onChange={(event) => setBeenOnly(event.target.checked)}
+              style={{ accentColor: RED }}
+            />
+            Only the ones with my seal
+          </label>
+        </nav>
+
+        <div className="mt-12 flex flex-col gap-14">
+          {sections.map(({ mood: key, places }) => (
+            <section key={key}>
+              <h2
+                className="mb-6 inline-flex items-baseline gap-3 rounded-xl px-4 py-2 text-white"
+                style={{ background: GREEN }}
+              >
+                <span className={`${han} text-2xl font-black`}>{MOODS[key].local}</span>
+                <span className="text-lg font-bold">{MOODS[key].label}</span>
+              </h2>
+              {/* Photo cards first; text-only cards in their own row so they
+                  do not stretch to the height of a photo. */}
+              {[places.filter((place) => place.photo), places.filter((place) => !place.photo)]
+                .filter((group) => group.length > 0)
+                .map((group, index) => (
+                  <div
+                    key={index}
+                    className={`grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 ${index ? 'mt-6' : ''}`}
+                  >
+                    {group.map((place) => (
+                      <PlaceCard key={place.name} place={place} city={guide.city} />
+                    ))}
+                  </div>
+                ))}
+            </section>
+          ))}
+          {sections.length === 0 && <p className="text-center">Nothing here yet.</p>}
+        </div>
+
+        <footer className="mt-20 flex flex-wrap items-center justify-center gap-6 text-sm font-semibold">
+          <Link href="/journey" className="underline decoration-2 underline-offset-4">
+            ← Back to the board
+          </Link>
+          {sibling && (
+            <Link
+              href={`/journey/${sibling.slug}`}
+              className="rounded-lg border-2 px-3 py-1.5 no-underline"
+              style={{ borderColor: INK, boxShadow: `2px 2px 0 ${INK}` }}
+            >
+              Ferry to <span className={han}>{sibling.local}</span> {sibling.city} →
+            </Link>
+          )}
+        </footer>
+      </main>
+    </div>
+  );
+}

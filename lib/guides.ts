@@ -22,19 +22,19 @@ export type Mood =
   | 'history'
   | 'resort';
 
-export const MOODS: Record<Mood, { label: string; emoji: string }> = {
-  eat: { label: 'Cantonese food', emoji: '🥢' },
-  cafe: { label: 'Local cafés', emoji: '🍳' },
-  coffee: { label: 'Coffee, tea & sweets', emoji: '☕' },
-  drinks: { label: 'Cocktail bars', emoji: '🍸' },
-  views: { label: 'Views & harbour', emoji: '🌃' },
-  culture: { label: 'Museums & culture', emoji: '🎭' },
-  temples: { label: 'Temples & gardens', emoji: '⛩️' },
-  beach: { label: 'Beach', emoji: '🏖️' },
-  shopping: { label: 'Shopping', emoji: '🛍️' },
-  wander: { label: 'Neighbourhoods', emoji: '🚶' },
-  history: { label: 'Historic centre', emoji: '🏛️' },
-  resort: { label: 'Cotai', emoji: '🎰' },
+export const MOODS: Record<Mood, { label: string; emoji: string; local: string }> = {
+  eat: { label: 'Cantonese food', emoji: '🥢', local: '粵菜' },
+  cafe: { label: 'Local cafés', emoji: '🍳', local: '茶餐廳' },
+  coffee: { label: 'Coffee, tea & sweets', emoji: '☕', local: '茶 · 甜品' },
+  drinks: { label: 'Cocktail bars', emoji: '🍸', local: '酒吧' },
+  views: { label: 'Views & harbour', emoji: '🌃', local: '睇景' },
+  culture: { label: 'Museums & culture', emoji: '🎭', local: '文化' },
+  temples: { label: 'Temples & gardens', emoji: '⛩️', local: '廟宇 · 園林' },
+  beach: { label: 'Beach', emoji: '🏖️', local: '沙灘' },
+  shopping: { label: 'Shopping', emoji: '🛍️', local: '買嘢' },
+  wander: { label: 'Neighbourhoods', emoji: '🚶', local: '周圍行' },
+  history: { label: 'Centro Histórico', emoji: '🏛️', local: '歷史城區' },
+  resort: { label: 'Cotai', emoji: '🎰', local: '路氹' },
 };
 
 export type Place = {
@@ -54,6 +54,8 @@ export type Guide = {
   slug: string;
   city: string;
   code: string;
+  /** City name in Chinese characters. */
+  local: string;
   /** Shown under the title. */
   intro: string;
   /** Human date range of the trip the ★ marks refer to. */
@@ -74,6 +76,7 @@ export const GUIDES: Guide[] = [
     slug: 'hong-kong',
     city: 'Hong Kong',
     code: 'HKG',
+    local: '香港',
     intro:
       'Places I have saved or been to, sorted by what you are in the mood for. Roast goose, cha chaan tengs, cocktail bars and the harbour at night.',
     trip: 'Aug – Sep 2026',
@@ -330,6 +333,7 @@ export const GUIDES: Guide[] = [
     slug: 'macao',
     city: 'Macao',
     code: 'MFM',
+    local: '澳門',
     intro:
       'A day and a half between the old Portuguese centre and the casino strip. Nothing saved here yet, so these are all places I went.',
     trip: 'Aug 2026',
