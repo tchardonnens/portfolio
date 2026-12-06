@@ -69,6 +69,7 @@ function PlaceCard({ place, city }: { place: Place; city: string }) {
       {place.photo && (
         <div className="relative m-2 mb-0 aspect-[4/3] overflow-hidden rounded-lg">
           <Image
+            quality={90}
             src={`/journey/guides/${place.photo}`}
             alt={place.name}
             fill
@@ -128,6 +129,7 @@ function Album({ guide, onOpen }: { guide: Guide; onOpen: (index: number) => voi
             }}
           >
             <Image
+              quality={90}
               src={`/journey/gallery/${guide.slug}/${photo.src}`}
               alt={photo.caption}
               width={photo.w}
@@ -210,6 +212,7 @@ export default function HongKongGuide({ guide }: { guide: Guide }) {
                 }}
               >
                 <Image
+                  quality={90}
                   src={`/journey/gallery/${guide.slug}/${p.src}`}
                   alt=""
                   width={p.w}

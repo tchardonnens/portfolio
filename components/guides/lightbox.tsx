@@ -80,6 +80,7 @@ export default function Lightbox({
         </button>
         <div className="relative h-[75vh] flex-1">
           <Image
+            quality={90}
             key={photo.src}
             src={`${basePath}/${photo.src}`}
             alt={photo.caption}

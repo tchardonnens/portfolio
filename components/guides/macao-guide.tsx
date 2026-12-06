@@ -105,6 +105,7 @@ function PlaceCard({ place, city }: { place: Place; city: string }) {
         <div className="p-2" style={{ backgroundImage: AZULEJO, backgroundSize: '24px 24px' }}>
           <div className="relative aspect-[4/5] overflow-hidden bg-white">
             <Image
+              quality={90}
               src={`/journey/guides/${place.photo}`}
               alt={place.name}
               fill
@@ -154,6 +155,7 @@ function Album({ guide, onOpen }: { guide: Guide; onOpen: (index: number) => voi
           >
             <span className="block bg-white p-1">
               <Image
+                quality={90}
                 src={`/journey/gallery/${guide.slug}/${photo.src}`}
                 alt={photo.caption}
                 width={photo.w}
@@ -232,6 +234,7 @@ export default function MacaoGuide({ guide }: { guide: Guide }) {
                 style={{ transform: `rotate(${FAN[index]})`, border: `1px solid ${BLUE}33` }}
               >
                 <Image
+                  quality={90}
                   src={`/journey/gallery/${guide.slug}/${p.src}`}
                   alt=""
                   width={p.w}
