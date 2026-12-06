@@ -1,7 +1,9 @@
 import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
 import { Guide, MOODS, Place, guideBySlug, mapsUrl } from '../../lib/guides';
+import Lightbox from './lightbox';
 import { useGuideFilter } from './use-guide-filter';
 
 /*
@@ -99,10 +101,55 @@ function PlaceCard({ place, city }: { place: Place; city: string }) {
   );
 }
 
+const TILTS = ['-2.5deg', '1.5deg', '-1deg', '2.5deg', '-1.5deg', '1deg'];
+
+/** Photos as stickers slapped on a wall, slightly crooked. */
+function Album({ guide, onOpen }: { guide: Guide; onOpen: (index: number) => void }) {
+  return (
+    <section id="album" className="scroll-mt-8">
+      <h2
+        className="mb-8 inline-flex items-baseline gap-3 rounded-xl px-4 py-2 text-white"
+        style={{ background: RED }}
+      >
+        <span className={`${han} text-2xl font-black`}>相簿</span>
+        <span className="text-lg font-bold">Photo album</span>
+      </h2>
+      <div className="columns-2 gap-5 sm:columns-3 lg:columns-4">
+        {guide.gallery.map((photo, index) => (
+          <button
+            key={photo.src}
+            type="button"
+            onClick={() => onOpen(index)}
+            className="group mb-5 block w-full break-inside-avoid rounded-lg border-2 bg-white p-1.5 pb-2 text-left transition-transform duration-200 hover:z-10 hover:rotate-0 hover:scale-[1.03]"
+            style={{
+              borderColor: INK,
+              boxShadow: `3px 3px 0 ${INK}`,
+              transform: `rotate(${TILTS[index % TILTS.length]})`,
+            }}
+          >
+            <Image
+              src={`/journey/gallery/${guide.slug}/${photo.src}`}
+              alt={photo.caption}
+              width={photo.w}
+              height={photo.h}
+              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+              className="h-auto w-full rounded"
+            />
+            <span className="mt-1.5 block px-1 text-xs font-semibold text-neutral-700">
+              {photo.caption}
+            </span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function HongKongGuide({ guide }: { guide: Guide }) {
   const { mood, setMood, beenOnly, setBeenOnly, moods, sections, visitedCount } =
     useGuideFilter(guide);
   const sibling = guide.sibling ? guideBySlug(guide.sibling) : undefined;
+  const [photo, setPhoto] = useState<number | null>(null);
 
   const chip = (active: boolean) => ({
     borderColor: INK,
@@ -146,6 +193,41 @@ export default function HongKongGuide({ guide }: { guide: Guide }) {
           <p className="mt-5 text-sm font-semibold text-neutral-600">
             {guide.places.length} places · {visitedCount} with my seal on · {guide.trip}
           </p>
+
+          {/* A handful of photos up top; the rest are in the album. */}
+          <div className="mt-10 flex justify-center">
+            {guide.gallery.slice(0, 5).map((p, index) => (
+              <button
+                key={p.src}
+                type="button"
+                onClick={() => setPhoto(index)}
+                aria-label={p.caption}
+                className={`relative -mx-2 w-24 shrink-0 rounded-lg border-2 bg-white p-1 transition-transform duration-200 hover:z-10 hover:-translate-y-2 hover:rotate-0 sm:-mx-3 sm:w-36 ${index > 2 ? 'hidden sm:block' : ''}`}
+                style={{
+                  borderColor: INK,
+                  boxShadow: `3px 3px 0 ${INK}`,
+                  transform: `rotate(${TILTS[index]})`,
+                }}
+              >
+                <Image
+                  src={`/journey/gallery/${guide.slug}/${p.src}`}
+                  alt=""
+                  width={p.w}
+                  height={p.h}
+                  sizes="150px"
+                  className="aspect-[3/4] w-full rounded object-cover"
+                  priority
+                />
+              </button>
+            ))}
+          </div>
+          <a
+            href="#album"
+            className="mt-5 inline-block text-sm font-semibold underline decoration-2 underline-offset-4"
+            style={{ color: RED }}
+          >
+            {guide.gallery.length} photos in the album ↓
+          </a>
         </header>
 
         <nav className="mt-12" aria-label="Filter places">
@@ -216,6 +298,10 @@ export default function HongKongGuide({ guide }: { guide: Guide }) {
           {sections.length === 0 && <p className="text-center">Nothing here yet.</p>}
         </div>
 
+        <div className="mt-20">
+          <Album guide={guide} onOpen={setPhoto} />
+        </div>
+
         <footer className="mt-20 flex flex-wrap items-center justify-center gap-6 text-sm font-semibold">
           <Link href="/journey" className="underline decoration-2 underline-offset-4">
             ← Back to the board
@@ -231,6 +317,16 @@ export default function HongKongGuide({ guide }: { guide: Guide }) {
           )}
         </footer>
       </main>
+
+      <Lightbox
+        photos={guide.gallery}
+        basePath={`/journey/gallery/${guide.slug}`}
+        index={photo}
+        onChange={setPhoto}
+        backdrop="rgba(15, 40, 30, 0.94)"
+        accent={PINK}
+        captionClassName={`${latin} font-semibold`}
+      />
     </div>
   );
 }
