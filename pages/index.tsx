@@ -1,12 +1,22 @@
 import { motion } from 'framer-motion';
+import type { GetStaticProps } from 'next';
 import Image from 'next/image';
 import { FaGithub, FaLinkedinIn, FaXTwitter } from 'react-icons/fa6';
 import AnimatedElement from '../components/animated-element';
 import Card from '../components/card';
 import CityBanner from '../components/city-banner';
 import CustomHead from '../components/head';
+import TripsSection from '../components/trips-section';
 
-export default function Home() {
+type Props = { todayISO: string };
+
+// Rebuilt hourly so the trips section stays current without a deploy.
+export const getStaticProps: GetStaticProps<Props> = async () => ({
+  props: { todayISO: new Date().toISOString().slice(0, 10) },
+  revalidate: 3600,
+});
+
+export default function Home({ todayISO }: Props) {
   return (
     <>
       <CustomHead />
@@ -226,6 +236,19 @@ export default function Home() {
                 backendStack="Node.js, Next.js, PostgreSQL"
                 frontendStack="Next.js, Vercel"
               ></Card>
+            </AnimatedElement>
+          </section>
+
+          <section className="mb-12">
+            <AnimatedElement
+              as="h2"
+              delay={1.4}
+              className="mb-6 text-center font-['Schibsted_Grotesk'] text-2xl font-semibold"
+            >
+              My trips
+            </AnimatedElement>
+            <AnimatedElement as="div" delay={1.5}>
+              <TripsSection todayISO={todayISO} />
             </AnimatedElement>
           </section>
         </div>
