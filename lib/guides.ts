@@ -48,6 +48,11 @@ export type Place = {
   photo?: string;
   /** Google Maps place link (from my saved lists). Falls back to a search. */
   maps?: string;
+  /** Street address to show and copy (for a taxi, a map app...). */
+  address: string;
+  /** Pin on the guide's map. */
+  lat: number;
+  lng: number;
 };
 
 export type Photo = {
@@ -125,6 +130,9 @@ export const GUIDES: Guide[] = [
         area: 'Tsim Sha Tsui',
         mood: 'eat',
         maps: cid('14556447108682914668'),
+        address: 'Humphreys Ave, Tsim Sha Tsui, Kowloon',
+        lat: 22.298151,
+        lng: 114.1726815,
       },
       {
         name: 'Chukfo Taipan',
@@ -132,6 +140,9 @@ export const GUIDES: Guide[] = [
         area: 'Wan Chai',
         mood: 'eat',
         maps: cid('8517563967692760053'),
+        address: 'Shop 3, G/F, Wah Yan Court, 2–3 Triangle St, Wan Chai',
+        lat: 22.2762154,
+        lng: 114.1743343,
       },
       {
         name: 'Log Ye Dim Sum',
@@ -139,6 +150,9 @@ export const GUIDES: Guide[] = [
         area: 'Tsim Sha Tsui',
         mood: 'eat',
         maps: cid('11079108866297056273'),
+        address: 'G/F, 19–21 Hankow Rd, Tsim Sha Tsui, Kowloon',
+        lat: 22.296853,
+        lng: 114.170988,
       },
       {
         name: "Pang's Kitchen",
@@ -148,6 +162,9 @@ export const GUIDES: Guide[] = [
         visited: true,
         photo: 'pangs-kitchen.jpg',
         maps: cid('9682722937358005850'),
+        address: '25 Yik Yam St, Happy Valley',
+        lat: 22.2691569,
+        lng: 114.1845232,
       },
 
       // Local cafés
@@ -159,6 +176,9 @@ export const GUIDES: Guide[] = [
         visited: true,
         photo: 'cheung-hing.jpg',
         maps: cid('360516057498639821'),
+        address: '9 Yik Yam St, Happy Valley',
+        lat: 22.2693517,
+        lng: 114.1849949,
       },
       {
         name: 'Luen Wah Cafe',
@@ -166,6 +186,9 @@ export const GUIDES: Guide[] = [
         area: 'Sai Ying Pun',
         mood: 'cafe',
         maps: cid('3606119208931530134'),
+        address: '28 Centre St, Sai Ying Pun',
+        lat: 22.2873957,
+        lng: 114.1422143,
       },
       {
         name: 'Lam Yuan Restaurant',
@@ -173,6 +196,9 @@ export const GUIDES: Guide[] = [
         area: 'Hammer Hill',
         mood: 'cafe',
         maps: cid('8965883857358792495'),
+        address: '1A Fung Shing St, Fu Lai House, Fu Shan Estate, Kowloon',
+        lat: 22.3422505,
+        lng: 114.2086768,
       },
 
       // Coffee, tea & sweets
@@ -182,6 +208,9 @@ export const GUIDES: Guide[] = [
         area: 'Tsim Sha Tsui',
         mood: 'coffee',
         maps: cid('1225301395457782586'),
+        address: 'Shop H, G/F, Lyton Building, 32 Mody Rd, Tsim Sha Tsui, Kowloon',
+        lat: 22.297164,
+        lng: 114.1746231,
       },
       {
         name: 'Fukien Tea Co.',
@@ -191,6 +220,9 @@ export const GUIDES: Guide[] = [
         visited: true,
         photo: 'fukien-tea.jpg',
         maps: cid('17824886878628684735'),
+        address: '6 Mercer St, Sheung Wan',
+        lat: 22.2854944,
+        lng: 114.1520014,
       },
 
       // Cocktail bars
@@ -200,6 +232,9 @@ export const GUIDES: Guide[] = [
         area: 'Central',
         mood: 'drinks',
         maps: cid('1423845259337857016'),
+        address: '56–58 Hollywood Rd, Central',
+        lat: 22.2826601,
+        lng: 114.1528646,
       },
       {
         name: 'COA',
@@ -207,6 +242,9 @@ export const GUIDES: Guide[] = [
         area: 'Central',
         mood: 'drinks',
         maps: cid('13320915357991974902'),
+        address: 'Shop A, LG/F, Wah Shin House, 6–10 Shin Hing St, Central',
+        lat: 22.2840082,
+        lng: 114.1520992,
       },
       {
         name: "Dr. Fern's Gin Parlour",
@@ -214,6 +252,9 @@ export const GUIDES: Guide[] = [
         area: 'Central',
         mood: 'drinks',
         maps: cid('3764909649642611174'),
+        address: "74 Queen's Road Central, Central",
+        lat: 22.2827593,
+        lng: 114.1553459,
       },
       {
         name: 'Dragonfly',
@@ -221,6 +262,9 @@ export const GUIDES: Guide[] = [
         area: 'Central',
         mood: 'drinks',
         maps: cid('5470985949073665052'),
+        address: 'Shop 10-G1, Tai Kwun, 10 Hollywood Rd, Central',
+        lat: 22.2810867,
+        lng: 114.1541828,
       },
       {
         name: 'ARGO',
@@ -228,6 +272,9 @@ export const GUIDES: Guide[] = [
         area: 'Central',
         mood: 'drinks',
         maps: cid('9597339361603587108'),
+        address: '1/F, Four Seasons Hotel, 8 Finance St, Central',
+        lat: 22.2863701,
+        lng: 114.1570412,
       },
       {
         name: 'The Upper House',
@@ -235,6 +282,9 @@ export const GUIDES: Guide[] = [
         area: 'Admiralty',
         mood: 'drinks',
         maps: cid('6647980070732850538'),
+        address: '88 Queensway, Admiralty',
+        lat: 22.2775031,
+        lng: 114.1663406,
       },
       {
         name: 'DarkSide',
@@ -242,6 +292,9 @@ export const GUIDES: Guide[] = [
         area: 'Tsim Sha Tsui',
         mood: 'drinks',
         maps: cid('1714458505491935677'),
+        address: 'Rosewood Hong Kong, 18 Salisbury Rd, Tsim Sha Tsui, Kowloon',
+        lat: 22.2946098,
+        lng: 114.1752139,
       },
 
       // Views & harbour
@@ -252,6 +305,9 @@ export const GUIDES: Guide[] = [
         mood: 'views',
         visited: true,
         photo: 'the-peak.jpg',
+        address: 'The Peak Tower, 128 Peak Rd, The Peak',
+        lat: 22.2712357,
+        lng: 114.1499638,
       },
       {
         name: 'Aqualuna',
@@ -261,6 +317,9 @@ export const GUIDES: Guide[] = [
         visited: true,
         photo: 'aqualuna.jpg',
         maps: cid('4105781637450222050'),
+        address: 'Tsim Sha Tsui Public Pier 1, Kowloon',
+        lat: 22.2931467,
+        lng: 114.17065,
       },
       {
         name: 'Avenue of Stars & West Kowloon Promenade',
@@ -269,6 +328,9 @@ export const GUIDES: Guide[] = [
         mood: 'views',
         visited: true,
         photo: 'avenue-of-stars.jpg',
+        address: 'Avenue of Stars, Tsim Sha Tsui Promenade, Kowloon',
+        lat: 22.2959261,
+        lng: 114.1768374,
       },
 
       // Museums & culture
@@ -279,6 +341,9 @@ export const GUIDES: Guide[] = [
         mood: 'culture',
         visited: true,
         photo: 'm-plus.jpg',
+        address: '38 Museum Dr, West Kowloon Cultural District, Kowloon',
+        lat: 22.3005164,
+        lng: 114.1594998,
       },
       {
         name: 'Xiqu Centre',
@@ -288,12 +353,18 @@ export const GUIDES: Guide[] = [
         visited: true,
         photo: 'xiqu-centre.jpg',
         maps: cid('9936790713187353922'),
+        address: '88 Austin Rd W, West Kowloon, Kowloon',
+        lat: 22.3021749,
+        lng: 114.1672715,
       },
       {
         name: 'Tai Kwun',
         what: 'Former police station turned arts centre — Dragonfly is inside',
         area: 'Central',
         mood: 'culture',
+        address: '10 Hollywood Rd, Central',
+        lat: 22.2811686,
+        lng: 114.154023,
       },
 
       // Temples & gardens
@@ -304,6 +375,9 @@ export const GUIDES: Guide[] = [
         mood: 'temples',
         visited: true,
         photo: 'nan-lian-garden.jpg',
+        address: 'Fung Tak Rd, Diamond Hill, Kowloon',
+        lat: 22.3396217,
+        lng: 114.2045183,
       },
       {
         name: 'Wong Tai Sin Temple',
@@ -312,6 +386,9 @@ export const GUIDES: Guide[] = [
         mood: 'temples',
         visited: true,
         photo: 'wong-tai-sin.jpg',
+        address: '2 Chuk Yuen Village, Wong Tai Sin, Kowloon',
+        lat: 22.342585,
+        lng: 114.1939396,
       },
 
       // Beach
@@ -323,6 +400,9 @@ export const GUIDES: Guide[] = [
         visited: true,
         photo: 'repulse-bay.jpg',
         maps: cid('13292409157537355630'),
+        address: 'Repulse Bay Beach, Southern District',
+        lat: 22.2367659,
+        lng: 114.1963252,
       },
 
       // Shopping
@@ -332,6 +412,9 @@ export const GUIDES: Guide[] = [
         area: 'Causeway Bay',
         mood: 'shopping',
         maps: cid('2623882262824136884'),
+        address: 'G/F, 52 Yun Ping Rd, Causeway Bay',
+        lat: 22.279451,
+        lng: 114.1843081,
       },
       {
         name: 'K11 MUSEA & K11 Art Mall',
@@ -339,6 +422,9 @@ export const GUIDES: Guide[] = [
         area: 'Tsim Sha Tsui',
         mood: 'shopping',
         visited: true,
+        address: '18 Salisbury Rd, Tsim Sha Tsui, Kowloon',
+        lat: 22.294215,
+        lng: 114.1748686,
       },
 
       // Neighbourhoods
@@ -349,6 +435,9 @@ export const GUIDES: Guide[] = [
         mood: 'wander',
         visited: true,
         photo: 'sheung-wan.jpg',
+        address: 'Bonham Strand, Sheung Wan',
+        lat: 22.2869,
+        lng: 114.151,
       },
       {
         name: 'Wan Chai',
@@ -357,6 +446,9 @@ export const GUIDES: Guide[] = [
         mood: 'wander',
         visited: true,
         photo: 'wan-chai.jpg',
+        address: 'Lee Tung Avenue, Wan Chai',
+        lat: 22.2747,
+        lng: 114.1722,
       },
       {
         name: 'Happy Valley',
@@ -364,6 +456,9 @@ export const GUIDES: Guide[] = [
         area: 'Hong Kong Island',
         mood: 'wander',
         visited: true,
+        address: 'Yik Yam St, Happy Valley',
+        lat: 22.2693,
+        lng: 114.1848,
       },
     ],
   },
@@ -398,6 +493,9 @@ export const GUIDES: Guide[] = [
         mood: 'history',
         visited: true,
         photo: 'ruins-of-st-pauls.jpg',
+        address: 'Calçada de São Paulo, Macao',
+        lat: 22.1974561,
+        lng: 113.5408647,
       },
       {
         name: 'Mount Fortress',
@@ -406,6 +504,9 @@ export const GUIDES: Guide[] = [
         mood: 'history',
         visited: true,
         photo: 'mount-fortress.jpg',
+        address: '22 Calçada das Verdades, Macao',
+        lat: 22.1967885,
+        lng: 113.5423017,
       },
       {
         name: 'São Francisco Garden',
@@ -414,6 +515,9 @@ export const GUIDES: Guide[] = [
         mood: 'history',
         visited: true,
         photo: 'sao-francisco-garden.jpg',
+        address: 'Estrada Nova, Macao',
+        lat: 22.1924535,
+        lng: 113.5446702,
       },
       {
         name: 'The Parisian Macao',
@@ -422,6 +526,9 @@ export const GUIDES: Guide[] = [
         mood: 'resort',
         visited: true,
         photo: 'the-parisian.jpg',
+        address: 'Estrada do Istmo, Cotai, Macao',
+        lat: 22.143661,
+        lng: 113.5619583,
       },
       {
         name: 'The Venetian Macao',
@@ -430,6 +537,9 @@ export const GUIDES: Guide[] = [
         mood: 'resort',
         visited: true,
         photo: 'the-venetian.jpg',
+        address: 'Estrada da Baía de Nossa Senhora da Esperança, Cotai, Macao',
+        lat: 22.1470331,
+        lng: 113.559839,
       },
       {
         name: 'The Londoner Macao',
@@ -438,6 +548,9 @@ export const GUIDES: Guide[] = [
         mood: 'resort',
         visited: true,
         photo: 'the-londoner.jpg',
+        address: 'Estrada da Baía de Nossa Senhora da Esperança, Cotai, Macao',
+        lat: 22.1461025,
+        lng: 113.5653028,
       },
     ],
   },

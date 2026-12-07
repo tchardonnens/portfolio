@@ -13,11 +13,12 @@ export default function CustomHead({
     <Head>
       <title>{title}</title>
       <meta name="description" content={description} />
-      <link
-        rel="icon"
-        href="https://pbs.twimg.com/profile_images/1449466562591723522/3MyO9dFd_400x400.jpg"
-        type="image/jpg"
-      />
+      <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+      <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+      <link rel="alternate icon" href="/favicon.ico" sizes="any" />
+      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+      <link rel="manifest" href="/site.webmanifest" />
+      <meta name="theme-color" content="#111111" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
       <meta property="og:title" content={title} />

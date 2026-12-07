@@ -1,8 +1,10 @@
 import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Guide, MOODS, Place, guideBySlug, mapsUrl } from '../../lib/guides';
+import CopyAddress from './copy-address';
+import GuideMap, { MapPlace } from './guide-map';
 import Lightbox from './lightbox';
 import { useGuideFilter } from './use-guide-filter';
 
@@ -53,18 +55,32 @@ function OpenSign() {
   );
 }
 
-function PlaceCard({ place, city }: { place: Place; city: string }) {
-  const sticker = {
-    borderColor: INK,
-    boxShadow: `4px 4px 0 ${INK}`,
-  };
+/** Map pin: a numbered minibus-red tag; tram green when picked. */
+const hkPin = (place: MapPlace, active: boolean) =>
+  `<span style="display:grid;place-items:center;width:${active ? 34 : 26}px;height:${active ? 34 : 26}px;margin:${active ? -2 : 2}px;border-radius:7px;border:2px solid ${INK};background:${active ? GREEN : RED};color:white;font:800 ${active ? 15 : 12}px 'Bricolage Grotesque',sans-serif;box-shadow:2px 2px 0 ${INK};transition:all .15s">${place.n}</span>`;
+
+const placeId = (name: string) => `place-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
+function PlaceCard({
+  place,
+  city,
+  active,
+  onHover,
+}: {
+  place: MapPlace;
+  city: string;
+  active: boolean;
+  onHover: (name: string | null) => void;
+}) {
   return (
-    <a
-      href={mapsUrl(place, city)}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group relative flex flex-col rounded-xl border-2 bg-white no-underline transition-transform duration-200 hover:-translate-y-1 hover:no-underline"
-      style={sticker}
+    <article
+      id={placeId(place.name)}
+      onMouseEnter={() => onHover(place.name)}
+      className="group relative flex scroll-mt-24 flex-col rounded-xl border-2 bg-white transition-transform duration-200 hover:-translate-y-1"
+      style={{
+        borderColor: active ? GREEN : INK,
+        boxShadow: `4px 4px 0 ${active ? GREEN : INK}`,
+      }}
     >
       {place.photo && (
         <div className="relative m-2 mb-0 aspect-[4/3] overflow-hidden rounded-lg">
@@ -73,7 +89,7 @@ function PlaceCard({ place, city }: { place: Place; city: string }) {
             src={`/journey/guides/${place.photo}`}
             alt={place.name}
             fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </div>
@@ -83,22 +99,39 @@ function PlaceCard({ place, city }: { place: Place; city: string }) {
           className={`absolute -right-3 ${place.photo ? '-top-3 rotate-[8deg]' : '-top-4 rotate-[-6deg]'}`}
         />
       )}
-      <div className="flex flex-1 flex-col gap-1 px-4 py-3">
-        <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: GREEN }}>
+      <div className="flex flex-1 flex-col gap-1.5 px-4 py-3">
+        <span
+          className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider"
+          style={{ color: GREEN }}
+        >
+          <span
+            className="grid h-5 min-w-5 place-items-center rounded px-1 text-[0.7rem] text-white"
+            style={{ background: active ? GREEN : RED }}
+          >
+            {place.n}
+          </span>
           {place.area}
         </span>
         <h3 className={`${latin} text-lg font-bold leading-snug`} style={{ color: INK }}>
           {place.name}
         </h3>
         <p className="text-sm leading-relaxed text-neutral-600">{place.what}</p>
-        <span
-          className="mt-auto pt-2 text-xs font-semibold opacity-60 transition-opacity group-hover:opacity-100"
+        <CopyAddress
+          address={place.address}
+          color={GREEN}
+          className="mt-1 rounded-lg px-2 py-1.5"
+        />
+        <a
+          href={mapsUrl(place, city)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-auto self-start pt-1 text-xs font-semibold no-underline hover:underline"
           style={{ color: RED }}
         >
           Take me there →
-        </span>
+        </a>
       </div>
-    </a>
+    </article>
   );
 }
 
@@ -152,6 +185,20 @@ export default function HongKongGuide({ guide }: { guide: Guide }) {
     useGuideFilter(guide);
   const sibling = guide.sibling ? guideBySlug(guide.sibling) : undefined;
   const [photo, setPhoto] = useState<number | null>(null);
+  const [active, setActive] = useState<string | null>(null);
+
+  // One number per place, shared by the cards and the map pins.
+  const numbered = useMemo(
+    () => new Map(guide.places.map((place, index) => [place.name, index + 1])),
+    [guide]
+  );
+  const withNumber = (place: Place): MapPlace => ({ ...place, n: numbered.get(place.name) ?? 0 });
+  const onMap = sections.flatMap((section) => section.places.map(withNumber));
+
+  const pick = (name: string) => {
+    setActive(name);
+    document.getElementById(placeId(name))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
 
   const chip = (active: boolean) => ({
     borderColor: INK,
@@ -180,7 +227,7 @@ export default function HongKongGuide({ guide }: { guide: Guide }) {
         <span className={han}>叮叮 · Ding ding</span>
       </div>
 
-      <main className="mx-auto max-w-5xl px-5 pb-20">
+      <main className="mx-auto max-w-7xl px-5 pb-20">
         <header className="pt-14 text-center">
           <OpenSign />
           <h1 className="mt-6 flex flex-wrap items-baseline justify-center gap-x-4">
@@ -272,33 +319,57 @@ export default function HongKongGuide({ guide }: { guide: Guide }) {
           </label>
         </nav>
 
-        <div className="mt-12 flex flex-col gap-14">
-          {sections.map(({ mood: key, places }) => (
-            <section key={key}>
-              <h2
-                className="mb-6 inline-flex items-baseline gap-3 rounded-xl px-4 py-2 text-white"
+        <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(320px,38%)]">
+          <div className="flex flex-col gap-14">
+            {sections.map(({ mood: key, places }) => (
+              <section key={key}>
+                <h2
+                  className="mb-6 inline-flex items-baseline gap-3 rounded-xl px-4 py-2 text-white"
+                  style={{ background: GREEN }}
+                >
+                  <span className={`${han} text-2xl font-black`}>{MOODS[key].local}</span>
+                  <span className="text-lg font-bold">{MOODS[key].label}</span>
+                </h2>
+                <div className="grid grid-cols-1 items-start gap-6 sm:grid-cols-2">
+                  {places.map((place) => (
+                    <PlaceCard
+                      key={place.name}
+                      place={withNumber(place)}
+                      city={guide.city}
+                      active={active === place.name}
+                      onHover={setActive}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+            {sections.length === 0 && <p className="text-center">Nothing here yet.</p>}
+          </div>
+
+          {/* The map rides along on the right while the list scrolls. */}
+          <aside className="order-first lg:order-none">
+            <div
+              className="overflow-hidden rounded-xl border-2 lg:sticky lg:top-6"
+              style={{ borderColor: INK, boxShadow: `4px 4px 0 ${INK}` }}
+            >
+              <div
+                className={`${han} flex items-center justify-between px-3 py-1.5 text-sm font-bold text-white`}
                 style={{ background: GREEN }}
               >
-                <span className={`${han} text-2xl font-black`}>{MOODS[key].local}</span>
-                <span className="text-lg font-bold">{MOODS[key].label}</span>
-              </h2>
-              {/* Photo cards first; text-only cards in their own row so they
-                  do not stretch to the height of a photo. */}
-              {[places.filter((place) => place.photo), places.filter((place) => !place.photo)]
-                .filter((group) => group.length > 0)
-                .map((group, index) => (
-                  <div
-                    key={index}
-                    className={`grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 ${index ? 'mt-6' : ''}`}
-                  >
-                    {group.map((place) => (
-                      <PlaceCard key={place.name} place={place} city={guide.city} />
-                    ))}
-                  </div>
-                ))}
-            </section>
-          ))}
-          {sections.length === 0 && <p className="text-center">Nothing here yet.</p>}
+                <span>地圖 · Map</span>
+                <span className={`${latin} text-xs font-semibold opacity-80`}>
+                  {onMap.length} places · tap a pin
+                </span>
+              </div>
+              <GuideMap
+                places={onMap}
+                active={active}
+                onSelect={pick}
+                pin={hkPin}
+                className="h-72 w-full lg:h-[calc(100vh-6rem)]"
+              />
+            </div>
+          </aside>
         </div>
 
         <div className="mt-20">
