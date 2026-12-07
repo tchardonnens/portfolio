@@ -375,6 +375,7 @@ export default function MacaoGuide({ guide }: { guide: Guide }) {
                 places={onMap}
                 active={active}
                 onSelect={pick}
+                mapboxStyle="mapbox://styles/mapbox/light-v11"
                 pin={moPin}
                 tiles="https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png"
                 className="h-72 w-full lg:h-[calc(100vh-7rem)]"

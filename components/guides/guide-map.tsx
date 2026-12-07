@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Map as LeafletMap, Marker } from 'leaflet';
 import type { Place } from '../../lib/guides';
+import MapboxGuideMap from './guide-map-mapbox';
 
 export type MapPlace = Place & { n: number };
 
@@ -11,9 +12,26 @@ type Props = {
   onSelect: (name: string) => void;
   /** Builds a pin's HTML, so each city draws its own. */
   pin: (place: MapPlace, active: boolean) => string;
+  /** Fallback raster tiles, used when no Mapbox token is set. */
   tiles?: string;
+  /** Mapbox style URL, used when NEXT_PUBLIC_MAPBOX_TOKEN is set. */
+  mapboxStyle?: string;
   className?: string;
 };
+
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+
+/** Mapbox when a token is configured, otherwise Leaflet on CARTO tiles. */
+export default function GuideMap({
+  mapboxStyle = 'mapbox://styles/mapbox/streets-v12',
+  tiles,
+  ...rest
+}: Props) {
+  if (MAPBOX_TOKEN) {
+    return <MapboxGuideMap token={MAPBOX_TOKEN} style={mapboxStyle} {...rest} />;
+  }
+  return <LeafletGuideMap tiles={tiles} {...rest} />;
+}
 
 // CARTO's light basemaps: calm enough to let the pins carry the colour.
 const DEFAULT_TILES = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
@@ -24,7 +42,7 @@ const ATTRIBUTION =
  * A Leaflet map of the guide's places. Leaflet touches `window`, so it is
  * loaded on the client only, inside the effect.
  */
-export default function GuideMap({
+function LeafletGuideMap({
   places,
   active,
   onSelect,
