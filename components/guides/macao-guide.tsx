@@ -1,8 +1,10 @@
 import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Guide, MOODS, Place, guideBySlug, mapsUrl } from '../../lib/guides';
+import CopyAddress from './copy-address';
+import GuideMap, { MapPlace } from './guide-map';
 import Lightbox from './lightbox';
 import { useGuideFilter } from './use-guide-filter';
 
@@ -91,14 +93,36 @@ function Postmark() {
   );
 }
 
-function PlaceCard({ place, city }: { place: Place; city: string }) {
+/** Map pin: a round azulejo-blue medallion; ochre when picked. */
+const moPin = (place: MapPlace, active: boolean) =>
+  `<span style="display:grid;place-items:center;width:${active ? 34 : 26}px;height:${active ? 34 : 26}px;margin:${active ? -2 : 2}px;border-radius:999px;border:2px solid white;outline:2px solid ${BLUE};background:${active ? OCHRE : BLUE};color:${active ? BLUE : 'white'};font:600 ${active ? 15 : 12}px Fraunces,serif;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:all .15s">${place.n}</span>`;
+
+const placeId = (name: string) =>
+  `place-${name
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[^a-z0-9]+/g, '-')}`;
+
+function PlaceCard({
+  place,
+  city,
+  active,
+  onHover,
+}: {
+  place: MapPlace;
+  city: string;
+  active: boolean;
+  onHover: (name: string | null) => void;
+}) {
   return (
-    <a
-      href={mapsUrl(place, city)}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group flex flex-col bg-white no-underline transition-transform duration-300 hover:-translate-y-1 hover:no-underline"
-      style={{ border: `2px solid ${BLUE}` }}
+    <article
+      id={placeId(place.name)}
+      onMouseEnter={() => onHover(place.name)}
+      className="group flex scroll-mt-24 flex-col bg-white transition-transform duration-300 hover:-translate-y-1"
+      style={{
+        border: `2px solid ${BLUE}`,
+        boxShadow: active ? `0 0 0 4px ${OCHRE}` : undefined,
+      }}
     >
       {place.photo && (
         // Photo framed by a band of tiles.
@@ -109,27 +133,40 @@ function PlaceCard({ place, city }: { place: Place; city: string }) {
               src={`/journey/guides/${place.photo}`}
               alt={place.name}
               fill
-              sizes="(min-width: 768px) 33vw, 100vw"
+              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
               className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
             {place.visited && <Postmark />}
           </div>
         </div>
       )}
-      <div className="flex flex-1 flex-col gap-1 px-5 py-4">
-        <span className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: BLUE }}>
+      <div className="flex flex-1 flex-col gap-1.5 px-5 py-4">
+        <span
+          className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em]"
+          style={{ color: BLUE }}
+        >
+          <span
+            className="grid h-5 w-5 place-items-center rounded-full text-[0.7rem] tracking-normal"
+            style={{ background: active ? OCHRE : BLUE, color: active ? BLUE : 'white' }}
+          >
+            {place.n}
+          </span>
           {place.area}
         </span>
         <h3 className={`${serif} text-xl font-semibold text-neutral-900`}>{place.name}</h3>
         <p className="text-sm italic leading-relaxed text-neutral-600">{place.what}</p>
-        <span
-          className="mt-auto inline-block self-start pt-3 text-xs font-semibold underline decoration-2 underline-offset-4"
+        <CopyAddress address={place.address} color={BLUE} className="mt-1 px-2 py-1.5" />
+        <a
+          href={mapsUrl(place, city)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-auto inline-block self-start pt-2 text-xs font-semibold underline decoration-2 underline-offset-4"
           style={{ color: BLUE, textDecorationColor: OCHRE }}
         >
           Vamos →
-        </span>
+        </a>
       </div>
-    </a>
+    </article>
   );
 }
 
@@ -183,6 +220,20 @@ export default function MacaoGuide({ guide }: { guide: Guide }) {
   const { mood, setMood, moods, sections, visitedCount } = useGuideFilter(guide);
   const sibling = guide.sibling ? guideBySlug(guide.sibling) : undefined;
   const [photo, setPhoto] = useState<number | null>(null);
+  const [active, setActive] = useState<string | null>(null);
+
+  // One number per place, shared by the cards and the map pins.
+  const numbered = useMemo(
+    () => new Map(guide.places.map((place, index) => [place.name, index + 1])),
+    [guide]
+  );
+  const withNumber = (place: Place): MapPlace => ({ ...place, n: numbered.get(place.name) ?? 0 });
+  const onMap = sections.flatMap((section) => section.places.map(withNumber));
+
+  const pick = (name: string) => {
+    setActive(name);
+    document.getElementById(placeId(name))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
 
   const chip = (active: boolean) => ({
     borderColor: BLUE,
@@ -209,7 +260,7 @@ export default function MacaoGuide({ guide }: { guide: Guide }) {
       </div>
       <Calcada />
 
-      <main className={`${serif} mx-auto max-w-5xl px-5 pb-16`}>
+      <main className={`${serif} mx-auto max-w-7xl px-5 pb-16`}>
         <header className="flex flex-col items-center pt-14 text-center">
           <Plaque pt="Macau" zh={guide.local} big />
           <p className="mx-auto mt-8 max-w-lg text-lg italic leading-relaxed text-neutral-700">
@@ -279,19 +330,57 @@ export default function MacaoGuide({ guide }: { guide: Guide }) {
           ))}
         </nav>
 
-        <div className="mt-14 flex flex-col gap-16">
-          {sections.map(({ mood: key, places }) => (
-            <section key={key}>
-              <div className="mb-8 flex justify-center">
-                <Plaque pt={MOODS[key].label} zh={MOODS[key].local} />
+        <div className="mt-14 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(320px,38%)]">
+          <div className="flex flex-col gap-16">
+            {sections.map(({ mood: key, places }) => (
+              <section key={key}>
+                <div className="mb-8 flex justify-center">
+                  <Plaque pt={MOODS[key].label} zh={MOODS[key].local} />
+                </div>
+                <div className="grid grid-cols-1 items-start gap-8 sm:grid-cols-2">
+                  {places.map((place) => (
+                    <PlaceCard
+                      key={place.name}
+                      place={withNumber(place)}
+                      city={guide.city}
+                      active={active === place.name}
+                      onHover={setActive}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+
+          {/* The map rides along on the right while the list scrolls. */}
+          <aside className="order-first lg:order-none">
+            <div
+              className="bg-white p-1.5 lg:sticky lg:top-6"
+              style={{
+                backgroundImage: AZULEJO,
+                backgroundSize: '20px 20px',
+                border: `2px solid ${BLUE}`,
+              }}
+            >
+              <div
+                className="flex items-center justify-between bg-white px-3 py-1.5 text-sm font-semibold"
+                style={{ color: BLUE }}
+              >
+                <span>
+                  Mapa · <span className={han}>地圖</span>
+                </span>
+                <span className="text-xs italic opacity-80">{onMap.length} lugares</span>
               </div>
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-                {places.map((place) => (
-                  <PlaceCard key={place.name} place={place} city={guide.city} />
-                ))}
-              </div>
-            </section>
-          ))}
+              <GuideMap
+                places={onMap}
+                active={active}
+                onSelect={pick}
+                pin={moPin}
+                tiles="https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png"
+                className="h-72 w-full lg:h-[calc(100vh-7rem)]"
+              />
+            </div>
+          </aside>
         </div>
         <div className="mt-20">
           <Album guide={guide} onOpen={setPhoto} />
