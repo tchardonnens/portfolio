@@ -365,6 +365,7 @@ export default function HongKongGuide({ guide }: { guide: Guide }) {
                 places={onMap}
                 active={active}
                 onSelect={pick}
+                mapboxStyle="mapbox://styles/mapbox/streets-v12"
                 pin={hkPin}
                 className="h-72 w-full lg:h-[calc(100vh-6rem)]"
               />
