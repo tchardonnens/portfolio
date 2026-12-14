@@ -30,6 +30,14 @@ const THEMES: Record<string, { bg: string; ink: string; accent: string; band: st
     font: 'Gowun Batang',
     localFont: 'Noto Serif KR',
   },
+  paris: {
+    bg: '#f3eee4',
+    ink: '#1d3f8a',
+    accent: '#2d5e4c',
+    band: ['#2d5e4c', '#1d3f8a'],
+    font: 'Libre Caslon Text',
+    localFont: 'Fira Sans Condensed',
+  },
 };
 
 /** A Google Fonts file holding just the glyphs we draw, so the edge function stays small. */
@@ -89,9 +97,12 @@ export default async function handler(req: NextRequest) {
             <div style={{ fontFamily: 'Local', fontSize: 150, lineHeight: 1.05, marginTop: 8 }}>
               {guide.local}
             </div>
-            <div style={{ fontSize: 64, fontWeight: 700, color: theme.accent, lineHeight: 1.1 }}>
-              {guide.city}
-            </div>
+            {/* Paris is its own local name; don't print it twice. */}
+            {guide.local !== guide.city && (
+              <div style={{ fontSize: 64, fontWeight: 700, color: theme.accent, lineHeight: 1.1 }}>
+                {guide.city}
+              </div>
+            )}
             <div style={{ fontSize: 26, marginTop: 28, opacity: 0.8 }}>{stats}</div>
             <div style={{ fontSize: 26, marginTop: 6, opacity: 0.8 }}>{guide.trip}</div>
             <div style={{ fontSize: 24, marginTop: 'auto', opacity: 0.6 }}>Thomas Chardonnens</div>
