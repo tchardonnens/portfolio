@@ -5,7 +5,10 @@ import { guideBySlug } from '../../../lib/guides';
 export const config = { runtime: 'edge' };
 
 /** Each guide's banner borrows its page's palette and type. */
-const THEMES: Record<string, { bg: string; ink: string; accent: string; band: string[]; font: string; localFont: string }> = {
+const THEMES: Record<
+  string,
+  { bg: string; ink: string; accent: string; band: string[]; font: string; localFont: string }
+> = {
   'hong-kong': {
     bg: '#fff8ec',
     ink: '#1c1b19',
@@ -90,8 +93,12 @@ export default async function handler(req: NextRequest) {
       >
         {band}
         <div style={{ display: 'flex', flex: 1, padding: '48px 64px', gap: 48 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'center' }}>
-            <div style={{ fontSize: 26, letterSpacing: 6, textTransform: 'uppercase', opacity: 0.7 }}>
+          <div
+            style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'center' }}
+          >
+            <div
+              style={{ fontSize: 26, letterSpacing: 6, textTransform: 'uppercase', opacity: 0.7 }}
+            >
               City guide
             </div>
             <div style={{ fontFamily: 'Local', fontSize: 150, lineHeight: 1.05, marginTop: 8 }}>
