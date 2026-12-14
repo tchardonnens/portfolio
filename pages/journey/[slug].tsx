@@ -33,6 +33,8 @@ export default function GuidePage({ slug }: Props) {
       <CustomHead
         title={`${guide.city} guide - Thomas Chardonnens`}
         description={`Where to eat, drink and wander in ${guide.city}: places I have saved or been to, sorted by mood.`}
+        path={`/journey/${slug}`}
+        image={`/api/og/${slug}`}
       />
       <Layout guide={guide} />
     </>
