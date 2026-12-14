@@ -3,12 +3,23 @@ import Head from 'next/head';
 interface CustomHeadProps {
   title?: string;
   description?: string;
+  /** Path of the page, for og:url. */
+  path?: string;
+  /** Absolute URL or site path of the share image. */
+  image?: string;
 }
+
+const SITE = 'https://portfolio.thomaschardonnens.com';
+const DEFAULT_IMAGE =
+  'https://pbs.twimg.com/profile_images/1728638195871674368/X979dM1Q_400x400.jpg';
 
 export default function CustomHead({
   title = 'Thomas Chardonnens',
   description = 'Thomas Chardonnens - Personal Website',
+  path = '',
+  image = DEFAULT_IMAGE,
 }: CustomHeadProps) {
+  const imageUrl = image.startsWith('/') ? `${SITE}${image}` : image;
   return (
     <Head>
       <title>{title}</title>
@@ -23,20 +34,16 @@ export default function CustomHead({
 
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
-      <meta
-        property="og:image"
-        content="https://pbs.twimg.com/profile_images/1728638195871674368/X979dM1Q_400x400.jpg"
-      />
-      <meta property="og:url" content="https://portfolio.thomaschardonnens.com" />
+      <meta property="og:image" content={imageUrl} />
+      {image !== DEFAULT_IMAGE && <meta property="og:image:width" content="1200" />}
+      {image !== DEFAULT_IMAGE && <meta property="og:image:height" content="630" />}
+      <meta property="og:url" content={`${SITE}${path}`} />
       <meta property="og:type" content="website" />
 
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
-      <meta
-        name="twitter:image"
-        content="https://pbs.twimg.com/profile_images/1728638195871674368/X979dM1Q_400x400.jpg"
-      />
+      <meta name="twitter:image" content={imageUrl} />
     </Head>
   );
 }
