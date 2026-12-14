@@ -323,6 +323,7 @@ export const TRIPS: Trip[] = [
     startDate: '2024-01-01',
     precision: 'year',
     region: 'South Korea · First time',
+    link: '/journey/seoul',
   },
   {
     id: 'seoul-2024-second',
@@ -335,6 +336,7 @@ export const TRIPS: Trip[] = [
     startDate: '2024-01-01',
     precision: 'year',
     region: 'South Korea · Straight back',
+    link: '/journey/seoul',
   },
   {
     id: 'shanghai-2025',
@@ -382,6 +384,7 @@ export const TRIPS: Trip[] = [
     startDate: '2025-01-01',
     precision: 'year',
     region: 'South Korea · Third run',
+    link: '/journey/seoul',
   },
   {
     id: 'hong-kong-2026',
