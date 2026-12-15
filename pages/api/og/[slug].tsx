@@ -5,7 +5,10 @@ import { guideBySlug } from '../../../lib/guides';
 export const config = { runtime: 'edge' };
 
 /** Each guide's banner borrows its page's palette and type. */
-const THEMES: Record<string, { bg: string; ink: string; accent: string; band: string[]; font: string; localFont: string }> = {
+const THEMES: Record<
+  string,
+  { bg: string; ink: string; accent: string; band: string[]; font: string; localFont: string }
+> = {
   'hong-kong': {
     bg: '#fff8ec',
     ink: '#1c1b19',
@@ -29,6 +32,14 @@ const THEMES: Record<string, { bg: string; ink: string; accent: string; band: st
     band: ['#2f7d62', '#e8b33a', '#b8322a', '#ffffff', '#1e4b8f'],
     font: 'Gowun Batang',
     localFont: 'Noto Serif KR',
+  },
+  paris: {
+    bg: '#f3eee4',
+    ink: '#1d3f8a',
+    accent: '#2d5e4c',
+    band: ['#2d5e4c', '#1d3f8a'],
+    font: 'Libre Caslon Text',
+    localFont: 'Fira Sans Condensed',
   },
 };
 
@@ -82,16 +93,23 @@ export default async function handler(req: NextRequest) {
       >
         {band}
         <div style={{ display: 'flex', flex: 1, padding: '48px 64px', gap: 48 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'center' }}>
-            <div style={{ fontSize: 26, letterSpacing: 6, textTransform: 'uppercase', opacity: 0.7 }}>
+          <div
+            style={{ display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'center' }}
+          >
+            <div
+              style={{ fontSize: 26, letterSpacing: 6, textTransform: 'uppercase', opacity: 0.7 }}
+            >
               City guide
             </div>
             <div style={{ fontFamily: 'Local', fontSize: 150, lineHeight: 1.05, marginTop: 8 }}>
               {guide.local}
             </div>
-            <div style={{ fontSize: 64, fontWeight: 700, color: theme.accent, lineHeight: 1.1 }}>
-              {guide.city}
-            </div>
+            {/* Paris is its own local name; don't print it twice. */}
+            {guide.local !== guide.city && (
+              <div style={{ fontSize: 64, fontWeight: 700, color: theme.accent, lineHeight: 1.1 }}>
+                {guide.city}
+              </div>
+            )}
             <div style={{ fontSize: 26, marginTop: 28, opacity: 0.8 }}>{stats}</div>
             <div style={{ fontSize: 26, marginTop: 6, opacity: 0.8 }}>{guide.trip}</div>
             <div style={{ fontSize: 24, marginTop: 'auto', opacity: 0.6 }}>Thomas Chardonnens</div>
